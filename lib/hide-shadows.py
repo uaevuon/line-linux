@@ -160,6 +160,8 @@ XA_STRING = 31
 XA_WINDOW = 33
 XA_WM_NAME = 39
 
+x.XGetSelectionOwner.restype = Window
+x.XGetSelectionOwner.argtypes = [Display, ctypes.c_ulong]
 x.XInternAtom.restype = ctypes.c_ulong
 x.XInternAtom.argtypes = [Display, ctypes.c_char_p, ctypes.c_int]
 x.XChangeProperty.argtypes = [Display, Window, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_int,
@@ -271,6 +273,10 @@ def wine_prefix(pid):
 
 def close_wine_tray(dpy, win, attrs):
     """Close Wine's stand-alone tray window if it belongs to LINE's prefix."""
+    # With a system tray, Wine docks its icon there: that window is the tray
+    # icon, not a stand-alone one, and closing it makes LINE take the focus.
+    if x.XGetSelectionOwner(dpy, x.XInternAtom(dpy, b"_NET_SYSTEM_TRAY_S0", False)):
+        return
     ours = os.environ.get("WINEPREFIX")
     if (attrs.override_redirect or not ours
             or get_property(dpy, win, XA_WM_NAME, ANY_PROPERTY_TYPE)[0] > 0):
