@@ -49,7 +49,7 @@ Wine prefix and keeps these fixes in place across Wine and LINE updates:
 - Hides Linux color emoji fonts from Wine (which crash LINE after login) and
   maps `Segoe UI Emoji` to Symbola. Other apps keep their normal fonts.
 - Configures `LineMediaPlayer.exe` to use its bundled C++ runtime DLL so chat
-  photos open, and opens downloaded videos (MP4, M4V, MOV, WebM, MKV) in your
+  photos open, turns off `dcomp` for it so they do not show as a white window, and opens downloaded videos (MP4, M4V, MOV, WebM, MKV) in your
   Linux video player.
 - Hides LINE's floating X11 drop-shadow windows while keeping resize edges
   working on the active window.
