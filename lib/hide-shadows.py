@@ -201,10 +201,11 @@ def viewable_class(dpy, win):
 
 
 def line_window(dpy, root, win, found=None):
-    """Return (titled, depth, (x, y, w, h)) for a viewable LINE window, else None.
+    """Return (titled, depth, (x, y, w, h)) for a viewable LINE or photo viewer
+    window, else None.
     `found` is viewable_class's result if the caller already has it."""
     found = found or viewable_class(dpy, win)
-    if not found or found[1] != b"line.exe":
+    if not found or found[1] not in (b"line.exe", b"linemediaplayer.exe"):
         return None
     attrs = found[0]
     # Not XFetchName: it only reads STRING titles, and Wine stores a title
@@ -499,7 +500,8 @@ def scan(dpy, root, *, shadows=True, capture=None):
         if is_titled:
             if shadows:
                 titled.append((rect, win == active))
-            if capture:
+            # The photo viewer is never the chat or LINE's capture overlay.
+            if capture and found[1] == b"line.exe":
                 if depth == 32 and capture.is_overlay(win):
                     overlays.add(win)
                 elif win == active and capture.is_chat(win):
