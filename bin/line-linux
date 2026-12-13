@@ -786,6 +786,9 @@ set_decorations() { reg_set_owned no-decorations "$DECOR_KEY" Decorated N; }
 # viewer so other programs in a shared prefix keep their DLL settings.
 MEDIA_RUNTIME_KEY='HKCU\Software\Wine\AppDefaults\LineMediaPlayer.exe\DllOverrides'
 set_media_runtime() { reg_set_owned media-runtime "$MEDIA_RUNTIME_KEY" msvcp140_2 native,builtin; }
+# Qt in the viewer asks for a DirectComposition swapchain that Wine's dcomp.dll
+# cannot composite, and the window stays white. Without dcomp it draws normally.
+set_media_dcomp() { reg_set_owned media-dcomp "$MEDIA_RUNTIME_KEY" dcomp ''; }
 
 # Unsupported codecs can arrive as file attachments rather than LINE videos.
 # Give otherwise unassociated video files to the Linux default player. Wine
@@ -838,6 +841,7 @@ cmd_launch() {
   folders_current || cmd_folders >/dev/null
   decorations_current || set_decorations
   set_media_runtime
+  set_media_dcomp
   set_video_associations
   [[ -f "$ICONS/256x256/apps/$DESKTOP_ID.png" ]] || install_icon || true
   if ! signing_current; then
@@ -970,6 +974,7 @@ cmd_uninstall() {
     reg_remove_owned emoji-font 'HKCU\Software\Wine\Fonts\Replacements' 'Segoe UI Emoji'
     reg_remove_owned no-decorations "$DECOR_KEY" Decorated
     reg_remove_owned media-runtime "$MEDIA_RUNTIME_KEY" msvcp140_2
+    reg_remove_owned media-dcomp "$MEDIA_RUNTIME_KEY" dcomp
     local ext
     for ext in "${VIDEO_EXTENSIONS[@]}"; do
       reg_remove_owned "video-$ext" "HKCR\\.$ext" ''
@@ -1001,6 +1006,7 @@ cmd_setup() {
   cmd_fonts
   set_decorations
   set_media_runtime
+  set_media_dcomp
   set_video_associations
   cmd_folders
   cmd_desktop
