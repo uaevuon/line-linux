@@ -498,8 +498,11 @@ def scan(dpy, root, *, shadows=True, capture=None):
     active = active_window(dpy, root) if shadows or capture else None
     for win in windows:
         found = viewable_class(dpy, win)
-        if found and found[1] == b"explorer.exe":
-            close_wine_tray(dpy, win, found[0])
+        if not found:
+            continue
+        attrs, cls = found
+        if cls == b"explorer.exe":
+            close_wine_tray(dpy, win, attrs)
             continue
         info = line_window(dpy, root, win, found)
         if info is None:
@@ -507,20 +510,21 @@ def scan(dpy, root, *, shadows=True, capture=None):
         is_titled, depth, rect = info
         if is_titled:
             if shadows:
-                titled.append((rect, win == active))
+                titled.append((cls, rect, win == active))
             # The photo viewer is never the chat or LINE's capture overlay.
-            if capture and found[1] == b"line.exe":
+            if capture and cls == b"line.exe":
                 if depth == 32 and capture.is_overlay(win):
                     overlays.add(win)
                 elif win == active and capture.is_chat(win):
                     chat = win
         elif shadows and depth == 32 and min(rect[2], rect[3]) <= MAX_THICKNESS:
-            candidates.append((win, rect))
+            candidates.append((cls, win, rect))
     if capture:
         capture.update(overlays, chat)
     hidden = 0
-    for win, rect in candidates:
-        owners = [is_active for owner, is_active in titled if hugs(rect, owner)]
+    for cls, win, rect in candidates:
+        owners = [is_active for owner_cls, owner, is_active in titled
+                  if owner_cls == cls and hugs(rect, owner)]
         if owners:
             # Resizable only while its window is active: an inactive LINE
             # window can be covered by other apps, and its shadows, which
