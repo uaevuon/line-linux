@@ -120,6 +120,7 @@ ErrorHandler = ctypes.CFUNCTYPE(ctypes.c_int, Display, ctypes.c_void_p)
 x.XOpenDisplay.restype = Display
 x.XDefaultRootWindow.restype = Window
 x.XDefaultRootWindow.argtypes = [Display]
+x.XDefaultScreen.argtypes = [Display]
 x.XGetWindowAttributes.argtypes = [Display, Window, ctypes.POINTER(XWindowAttributes)]
 x.XGetClassHint.argtypes = [Display, Window, ctypes.POINTER(XClassHint)]
 x.XQueryTree.argtypes = [Display, Window, ctypes.POINTER(Window), ctypes.POINTER(Window),
@@ -276,7 +277,8 @@ def close_wine_tray(dpy, win, attrs):
     """Close Wine's stand-alone tray window if it belongs to LINE's prefix."""
     # With a system tray, Wine docks its icon there: that window is the tray
     # icon, not a stand-alone one, and closing it makes LINE take the focus.
-    if x.XGetSelectionOwner(dpy, x.XInternAtom(dpy, b"_NET_SYSTEM_TRAY_S0", False)):
+    tray_selection = b"_NET_SYSTEM_TRAY_S%d" % x.XDefaultScreen(dpy)
+    if x.XGetSelectionOwner(dpy, x.XInternAtom(dpy, tray_selection, False)):
         return
     ours = os.environ.get("WINEPREFIX")
     if (attrs.override_redirect or not ours
